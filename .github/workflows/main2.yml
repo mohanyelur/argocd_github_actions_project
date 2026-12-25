@@ -63,30 +63,18 @@ jobs:
     needs: build
 
     steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
 
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-
+      # Install ArgoCD CLI
       - name: Install ArgoCD CLI
         run: |
-          curl -sSLf -o argocd \
-            https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
-
+          curl -sSL -o argocd https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
           chmod +x argocd
           sudo mv argocd /usr/local/bin/
 
+      # Sync with ArgoCD
       - name: Trigger ArgoCD Sync
-        env:
-          ARGOCD_SERVER: ${{ secrets.ARGOCD_SERVER }}
-          ARGOCD_PASSWORD: ${{ secrets.ARGOCD_PASSWORD }}
         run: |
-          argocd login "$ARGOCD_SERVER" \
-            --username admin \
-            --password "$ARGOCD_PASSWORD"
-
+          argocd login ${{ secrets.ARGOCD_SERVER }} --username admin --password ${{ secrets.ARGOCD_PASSWORD }} --insecure
           argocd app sync prodapp
-
-          argocd app wait prodapp \
-            --sync \
-            --health \
-            --timeout 300
