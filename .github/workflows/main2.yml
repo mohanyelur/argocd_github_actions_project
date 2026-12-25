@@ -13,15 +13,6 @@ jobs:
     steps:
       - name: checkoutcode
         uses: actions/checkout@v7
-        # java setup
-      - name: setup jdk 17
-        uses: actions/setup-java@v4
-        with:
-            distribution: 'temurin'
-            java-version: '17'
-      - name: mvn build
-        run: |
-          sudo apt install maven -y
       - name: set up docker build
         uses: docker/setup-buildx-action@v4
       - name: Dockerhub login
